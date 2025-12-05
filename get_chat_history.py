@@ -208,12 +208,12 @@ def get_channel_ids(server_info_json:dict, select_guilds:Iterable|int|str|None =
         
         channel_ids = [ch_info['channel_id'] for guild in guild_ids
                                             for ch_info in server_info_json[str(guild)]['channels'].values()
-                                            if (ch_info['channel_type'] in select_ch_type) and ch_info['has_permission'] # Check Channel Permission
+                                            if (ch_info['channel_type'] in select_ch_type) and (ch_info['has_permission'] or not just_permission) # Check Channel Permission
                         ]
     else :
         channel_ids = [int(ch) for guild in guild_ids
                                 for ch in server_info_json[str(guild)]['channels']
-                                if server_info_json[str(guild)]['channels'][ch]['has_permission'] # Check Channel Permission
+                                if server_info_json[str(guild)]['channels'][ch]['has_permission'] or not just_permission # Check Channel Permission
                                 ]
         
     return channel_ids
@@ -237,6 +237,12 @@ def get_date_messages(ch_id:str, select_date:datetime.date = datetime.now().date
     return obj
 
 def get_chs_names(server_info_json:dict, channel_ids:list[int|str]) -> dict:
+    '''
+    return {
+        channel_id : ch_name, 
+    }
+    '''
+
     chs_names = {}
     channels = {}
     for guild_info in server_info_json.values():

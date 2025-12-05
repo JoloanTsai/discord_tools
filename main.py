@@ -5,19 +5,15 @@
 import discord
 from discord.ext import commands
 import re, json
+from datetime import datetime, timezone, timedelta
 from env_settings import *
 from ai_manager import llm_pool, embedding_pool, EmbeddingClientPool
 from llm_response import get_today_messages_outputs_ch, get_today_messages_outputs_guild
 from save_chat import save_chat, get_channels_info_and_save
-from rag.rag_new_message import rag_new_message, rag_new_message_by_guild
+from rag.rag_new_message import rag_new_message_by_guild
 from llm_response import ChromaGeminiClient
-from datetime import datetime, timezone, timedelta
 from get_chat_history import get_message_by_rag_id
 from type_hint import LlmOutputWithRagid, query_rag_with_rag_id_response_format
-
-intents = discord.Intents.all()
-intents.guilds = True  # 啟用伺服器 Intent
-client = commands.Bot(command_prefix = "$", intents = intents)
 
 
 class ModalInputer(discord.ui.Modal, title = "text inputer"):
@@ -188,6 +184,11 @@ async def get_rag_query_text(input_text:str, guild_id:int, user_name:str, metion
 
 
 
+intents = discord.Intents.all()
+intents.guilds = True  # 啟用伺服器 Intent
+client = commands.Bot(command_prefix = "$", intents = intents)
+
+
 
 @client.event
 async def on_ready():
@@ -246,9 +247,9 @@ async def on_message(message):
             for msg_url in message_urls:
                 await message.channel.send(msg_url)
             
-        else:pass
-            # output = await get_rag_query_text(input_text, guild_id, message.author, metion_message=metion_message)
-            # await message.channel.send(output)
+        else:
+            output = await get_rag_query_text(input_text, guild_id, message.author, metion_message=metion_message)
+            await message.channel.send(output)
             
 
 

@@ -15,6 +15,7 @@ CHROMA_CLIENT_PATH = PROJECT_ROOT / 'rag/chroma'
 DEFAULT_COLLECTION_NAME = 'dc_chat'
 
 ROLE_PROMPT_PATH = None
+REASONING = False
 
 # 可調
 GUILD_IDS : Iterable|int|str|None = None  # 輸入指定的伺服器 ID(s)，只會收集這些伺服器的頻道，None 為全部
@@ -42,16 +43,13 @@ EMBEDDING_MODELS=[
 
 ]
 
-EMBEDDING_DIMENSION = 1536
+# Rag Settings
+EMBEDDING_DIMENSION = 1536 # 選定後執行不可變動！
 BATCH_SIZE = 100
-
-EMBEDDING_METHOD_CUSTOM = False # if == False, use chroma default embedding, if == True, go to rag/config to set your custom embedding method.
 
 QUERT_N_RESULTS:int = 6
 QUERT_MSG_WIDTH:int = 5
 
-ROLE_PROMPT_PATH = None
-REASONING = False
 
 
 def get_discord_token():
@@ -60,3 +58,5 @@ def get_discord_token():
     else : raise ValueError("DISCORD_BOT_TOKEN 環境變量未設置")
 
 DISCORD_BOT_TOKEN = get_discord_token()
+
+

@@ -1,13 +1,3 @@
-'''
-RAG後的訊息，取前後 10 則 （或依時間決定） -> llm
-Web search
-tts
-summary ai
-def get_range_message_by_msg_width
-
-
-'''
-
 import chromadb
 import json
 import asyncio
@@ -22,7 +12,6 @@ from get_chat_history import get_date_messages, get_channel_ids
 from save_chat import get_server_info_json
 from ai_manager import embedding_pool, EmbeddingClient
 from type_hint import Message
-# from rag.config import custom_ef
 
 
 
@@ -73,8 +62,10 @@ class ChromaGeminiClient():
             query_texts=query_texts,
             n_results=n_results
         )
+
+        rag_ids = results['ids'][0]
         
-        return self.get_width_message(results, msg_width, ignore_ch, show_rag_id)
+        return get_width_message(rag_ids, msg_width, ignore_ch, show_rag_id)
     
     def delete_rag_data_by_ch_id(self, guild_id:int|str , channel_id:int|str):
         
@@ -88,34 +79,6 @@ class ChromaGeminiClient():
 
         collection.delete(ids=delete_ids)
 
-    @staticmethod
-    def get_width_message(results:chromadb.QueryResult, msg_width=10, 
-                          ignore_ch:set[int]|None=None, show_rag_id = False
-                          ) -> str:
-        docs = results['documents'][0]
-        ids = results['ids'][0]
-        obj = [get_range_message_by_msg_width(rag_id, msg_width=msg_width, ignore_ch=ignore_ch) for rag_id in ids]
-        
-        if obj:
-            contents = []
-            for o, rag_id in zip(obj, ids):
-                if o is None :continue 
-                g_id, ch_id, id = rag_id.split('_')
-                ch_id_save = g_id + '_' + ch_id + '_'
-
-                conts = get_contents_str_by_messages(o, ch_id_save)
-                contents += conts
-
-            contents = list(set(contents)) # 去除list中重複的元素
-            ids, docs = zip(*contents)
-            output_text = reults_to_llm_input(ids, docs, show_rag_id=show_rag_id)
-
-            return output_text
-
-        else :
-            return "Got no one message."
-
-        
     
     def _get_collection(self, collection_name:str) -> chromadb.Collection:
         try:
@@ -127,13 +90,42 @@ class ChromaGeminiClient():
         return collection
 
 
+
+
+
+
+def get_width_message(rag_ids:list[str], msg_width=10, 
+                        ignore_ch:set[int]|None=None, show_rag_id = False
+                        ) -> str:
+    obj = [get_range_message_by_msg_width(rag_id, msg_width=msg_width, ignore_ch=ignore_ch) for rag_id in rag_ids]
+    
+    if obj:
+        contents = []
+        for o, rag_id in zip(obj, rag_ids):
+            if o is None :continue 
+            g_id, ch_id, id = rag_id.split('_')
+            ch_id_save = g_id + '_' + ch_id + '_'
+
+            conts = get_contents_str_by_messages(o, ch_id_save)
+            contents += conts
+
+        contents = list(set(contents)) # 去除list中重複的元素
+        ids, docs = zip(*contents)
+        output_text = reults_to_llm_input(ids, docs, show_rag_id=show_rag_id)
+
+        return output_text
+
+    else :
+        return "Got no one message."
+
+
 def get_range_message_by_msg_width(rag_id:str, msg_width:int = 10, ignore_ch:set[int]|None=None) -> list[Message]:
     '''
     拿到指定 message，並回傳前後 msg_width 個的訊息 
     '''
     g_id, ch_id, id = rag_id.split('_')
     target = int(id)
-    if ignore_ch and (target in ignore_ch):
+    if ignore_ch and (int(ch_id) in ignore_ch):
         return None
         
     else: 
@@ -164,6 +156,7 @@ def reults_to_llm_input(ids:list[str], docs:list[str],
     output_text = ''
     for ch in bucket:
         g_id = bucket[ch][0][0]
+        # print(server_info_json[g_id]['channels'].keys())
         ch_name = server_info_json[g_id]['channels'][ch]['channel_name']
 
         ch_id_str = f" channel_id : {ch} " if show_ch_id  else ""

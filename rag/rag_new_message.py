@@ -68,12 +68,6 @@ def get_contents_from_chat() -> list[tuple[str, str]]:
         with open(f"{CHAT_FOLD}/{str(dc_tem[ch_id]['guild_id'])}/{ch_id}.jsonl", "r", encoding="utf-8") as f:
             obj = [json.loads(line) for line in islice(f, skip, None)]
             conts = get_contents_str_by_messages(obj, ch_id_save)
-            # conts = [(f"{ch_id_save}{m['id']}", (
-            #     (f"message:{m['message']}," if m['message'] else "message: send a attachment,") 
-            #     + f" send from:{m['author_name']}, time:{m['date']}."
-            #     + (f"\nThis message is in reply to:{m['replied_message']}" if m['replied_message'] else "")
-            # ))
-            #         for m in obj]
             
         contents += conts
 
@@ -114,12 +108,6 @@ def get_contents_from_guild(guild_id:int, ignore_ch:set[int]|None=None) -> list[
         with open(f"{CHAT_FOLD}/{g_id}/{ch_id}.jsonl", "r", encoding="utf-8") as f:
             obj = [json.loads(line) for line in islice(f, skip, None)]
             conts = get_contents_str_by_messages(obj, ch_id_save)
-            # conts = [(f"{ch_id_save}{m['id']}", (
-            #     (f"message:{m['message']}," if m['message'] else "message: send a attachment,") 
-            #     + f" send from:{m['author_name']}, time:{m['date']}."
-            #     + (f"\nThis message is in reply to:{m['replied_message']}" if m['replied_message'] else "")
-            # ))
-            #         for m in obj]
             
         contents += conts
 
