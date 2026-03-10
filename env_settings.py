@@ -10,9 +10,14 @@ PROJECT_ROOT = current_file.parent
 ATTACHMENT_FOLD = PROJECT_ROOT / 'atacchments'
 CHAT_FOLD = PROJECT_ROOT / 'chat_history'
 SERVER_INFO_FILE_PATH = PROJECT_ROOT / 'server_info.json'
-CHANNEL_TYPE : Iterable|str|None = {'text', 'news_thread', 'public_thread', 'private_thread'} # 篩選想要儲存的頻道類型
-CHROMA_CLIENT_PATH = PROJECT_ROOT / 'rag/chroma'
+EMBEDDING_FOLD= PROJECT_ROOT / 'rag/embeddings'
+CHROMA_CLIENT_PATH = EMBEDDING_FOLD / 'chroma'
+
+DB_FILE = CHAT_FOLD / 'test.db'
+
 DEFAULT_COLLECTION_NAME = 'dc_chat'
+CHANNEL_TYPE : Iterable|str|None = {'text', 'news_thread', 'public_thread', 'private_thread'} # 篩選想要儲存的頻道類型
+
 
 ROLE_PROMPT_PATH = None
 REASONING = False
@@ -60,3 +65,15 @@ def get_discord_token():
 DISCORD_BOT_TOKEN = get_discord_token()
 
 
+
+SAVE_ATTACH = False
+
+# ── Web Dashboard (Discord OAuth2) ────────────────────────────────────────────
+# 1. Go to https://discord.com/developers/applications → your app → OAuth2 → Redirects
+#    Add: http://localhost:8080/callback
+# 2. Fill in your Client ID and Client Secret below.
+DISCORD_CLIENT_ID     = ""       # Application ID
+DISCORD_CLIENT_SECRET = ""   # OAuth2 > Client Secret
+DASHBOARD_SECRET_KEY  = "random code"
+DASHBOARD_HOST        = "http://localhost:8080"
+DASHBOARD_PORT        = 8080

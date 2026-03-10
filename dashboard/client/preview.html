@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bot Dashboard (PREVIEW)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/style.css" />
+</head>
+
+<body>
+
+    <!-- Loading screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-card">
+            <div class="spinner"></div>
+            <p>模擬載入中…</p>
+        </div>
+    </div>
+
+    <!-- App Shell -->
+    <div id="app" class="app hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <span class="sidebar-title">Bot Dashboard</span>
+                <button id="theme-toggle" class="icon-btn" title="切換明暗模式" aria-label="toggle theme">
+                    <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5" />
+                        <line x1="12" y1="1" x2="12" y2="3" />
+                        <line x1="12" y1="21" x2="12" y2="23" />
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                        <line x1="1" y1="12" x2="3" y2="12" />
+                        <line x1="21" y1="12" x2="23" y2="12" />
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                    </svg>
+                    <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="hidden">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- User info -->
+            <div class="sidebar-user" id="user-info">
+                <div class="avatar-wrapper">
+                    <img id="user-avatar" src="" alt="avatar" class="avatar" />
+                </div>
+                <div class="user-meta">
+                    <span id="user-name" class="user-name">Loading…</span>
+                </div>
+            </div>
+
+            <!-- Guild / Channel tree -->
+            <nav class="channel-tree" id="channel-tree">
+                <div class="tree-loading">載入伺服器中…</div>
+            </nav>
+        </aside>
+
+        <!-- Sidebar Overlay (mobile) -->
+        <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+        <!-- Main content -->
+        <main class="main" id="main-content">
+            <!-- Mobile Header -->
+            <header class="mobile-header">
+                <button id="mobile-menu-btn" class="icon-btn" aria-label="Toggle menu">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                <span class="mobile-header-title">Bot Dashboard</span>
+            </header>
+            <div id="empty-state" class="empty-state">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <p>從左側選擇一個頻道來編輯設定</p>
+            </div>
+
+            <div id="settings-panel" class="settings-panel hidden">
+                <header class="panel-header">
+                    <div>
+                        <p class="panel-guild-name" id="panel-guild-name"></p>
+                        <h2 class="panel-channel-name" id="panel-channel-name"></h2>
+                    </div>
+                </header>
+
+                <div class="cards-grid">
+                    <!-- Settings card -->
+                    <div class="card">
+                        <h3 class="card-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="12" cy="12" r="3" />
+                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14" />
+                            </svg>
+                            頻道設定
+                        </h3>
+                        <form id="settings-form">
+                            <div class="form-group">
+                                <label for="utc-select" class="form-label">UTC 時區</label>
+                                <select id="utc-select" name="utc_offset" class="form-select"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="lang-select" class="form-label">語言</label>
+                                <select id="lang-select" name="language" class="form-select"></select>
+                            </div>
+                            <!-- Future settings slots go here -->
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary" id="save-btn">儲存設定</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Usage card -->
+                    <div class="card">
+                        <h3 class="card-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                            </svg>
+                            使用量
+                        </h3>
+                        <div class="usage-grid" id="usage-grid">
+                            <div class="usage-loading">載入中…</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+    <script type="module" src="/preview.js"></script>
+</body>
+
+</html>
